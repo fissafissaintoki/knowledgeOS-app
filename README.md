@@ -1,28 +1,46 @@
-# KnowledgeOS App
+# KnowledgeOS — Artifact Registry and Governance
 
 **System:** KnowledgeOS / GosseOS / Operator Fischer  
 **Purpose:** Artifact registry, semantic knowledge control, drift prevention, and governance-based reuse of knowledge assets.  
 **Owner:** Operator Fischer  
-**Status:** active foundation  
+**Status:** documented registry / prototype foundation  
 **Version:** v1.0  
 **Created:** 2026-05-19  
 
 ---
 
+## Current implementation scope
+
+The files currently published here are Markdown documentation, YAML registries, governance
+templates, and recorded verification examples. This repository does **not** contain a
+Next.js application or a runnable Next.js package. The historical repository name
+`knowledgeOS-app` is retained to preserve existing links.
+
+The registry and checklists are reusable working material. They do not by themselves
+implement automatic retrieval, a database service, model memory, or runtime enforcement.
+Existing reports describe their own dated checks; they are not a current end-to-end
+validation of every connected KYRON component.
+
+**For reviewers:** start with `registry/artifact_schema.yaml`,
+`registry/artifacts.yaml`, and `governance/verification_checklist.md`.
+The later sections describe the workflow and intended extension model.
+
+---
+
 ## 1. What This Repository Is
 
-This repository is the operational foundation for **KnowledgeOS**: a structured knowledge-management and artifact-governance layer for the Operator Fischer working architecture.
+This repository is the documented foundation for **KnowledgeOS**: a structured knowledge-management and artifact-governance layer for the Operator Fischer working architecture.
 
 It is not a loose note collection.
 
-It is designed as a controlled system for:
+It defines a controlled workflow for:
 
 - registering knowledge artifacts
 - preserving reusable patterns
-- preventing terminology and version drift
+- recording and reviewing terminology and version drift
 - connecting artifacts semantically
 - tracking canonical, active, deprecated, and archived assets
-- enabling reproducible outputs across different AI systems and tools
+- specifying the evidence needed to reproduce outputs across AI systems and tools
 
 Core principle:
 
@@ -47,7 +65,7 @@ Knowledge work tends to drift over time:
 - AI-generated outputs lose connection to the original pattern
 - reusable knowledge becomes scattered across chats, files, PDFs, repositories, and memory
 
-KnowledgeOS prevents this by forcing every reusable knowledge unit into a structured artifact model.
+KnowledgeOS provides a structured artifact model and review rules intended to reduce these problems. Applying those rules and verifying an outcome remain separate steps.
 
 The standard transformation logic is:
 
@@ -149,7 +167,7 @@ reuse_rules:
 
 ## 7. Drift-Control Logic
 
-KnowledgeOS checks for these drift types:
+The documented review process covers these drift types:
 
 | Drift Type | Meaning |
 |---|---|
