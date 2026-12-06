@@ -21,8 +21,9 @@ implement automatic retrieval, a database service, model memory, or runtime enfo
 Existing reports describe their own dated checks; they are not a current end-to-end
 validation of every connected KYRON component.
 
-**For reviewers:** start with `registry/artifact_schema.yaml`,
-`registry/artifacts.yaml`, and `governance/verification_checklist.md`.
+**For reviewers:** start with [the artifact schema](registry/artifact_schema.yaml),
+[the artifact registry](registry/artifacts.yaml), and
+[the verification checklist](governance/verification_checklist.md).
 The later sections describe the workflow and intended extension model.
 
 ---
@@ -89,46 +90,90 @@ Reuse
 
 ## 3. Repository Structure
 
-```text
-knowledgeOS-app/
-  ├─ README.md
-  ├─ registry/
-  │   ├─ artifact_schema.yaml
-  │   ├─ artifacts.yaml
-  │   └─ deprecated_terms.yaml
-  └─ governance/
-      ├─ verification_checklist.md
-      ├─ drift_report_template.md
-      └─ release_policy.md
-```
+The published documentation is organized into three areas:
+
+- `registry/`: the artifact schema and index, terminology registries, pattern map,
+  source registry, and artifact relationships.
+- `governance/`: verification, drift, release, audit, risk, and public-safe review
+  documents.
+- `reports/`: the audit log and folders for drift reports, release records, and
+  verification records.
+
+The file links below identify the current documented structure. A report folder
+or template is not, by itself, a completed verification or release record.
 
 ---
 
 ## 4. Core Files
 
+The schema and the registry have separate versions: the schema declares
+**v1.0**, while the registry declares **v1.1**. Neither label is a release version
+for every file in this repository.
+
 | File | Purpose |
 |---|---|
-| `registry/artifact_schema.yaml` | Defines the required metadata schema for all artifacts. |
-| `registry/artifacts.yaml` | Master index of registered KnowledgeOS artifacts. |
-| `registry/deprecated_terms.yaml` | Prevents old or unsafe terminology from re-entering active use. |
-| `governance/verification_checklist.md` | Defines how artifacts are checked before reuse or release. |
-| `governance/drift_report_template.md` | Provides a standard report format for terminology, version, source, pattern, governance, and output drift. |
-| `governance/release_policy.md` | Defines status transitions, release gates, owner approval, and canonical release rules. |
+| [registry/artifact_schema.yaml](registry/artifact_schema.yaml) | Metadata fields and allowed values; schema v1.0. |
+| [registry/artifacts.yaml](registry/artifacts.yaml) | Artifact index, recorded states, source references, and open governance tasks; registry v1.1. |
+| [registry/deprecated_terms.yaml](registry/deprecated_terms.yaml) | Terms to replace or retain only as historical references. |
+| [registry/canonical_terms.yaml](registry/canonical_terms.yaml) | Approved terminology and naming guidance. |
+| [registry/pattern_map.yaml](registry/pattern_map.yaml) | Reusable patterns and their relationships. |
+| [registry/source_registry.yaml](registry/source_registry.yaml) | Source origins, traceability, and reuse conditions. |
+| [registry/artifact_relations.yaml](registry/artifact_relations.yaml) | Relationships between registered artifacts. |
+| [governance/verification_checklist.md](governance/verification_checklist.md) | Checks required before reuse or release. |
+| [governance/drift_report_template.md](governance/drift_report_template.md) | Template for recording drift findings. |
+| [governance/release_policy.md](governance/release_policy.md) | Release conditions, field updates, and owner approval. |
+| [governance/audit_log_template.md](governance/audit_log_template.md) | Template for recording material changes. |
+| [governance/risk_matrix.md](governance/risk_matrix.md) | Risk classification and review guidance. |
+| [governance/public_safe_policy.md](governance/public_safe_policy.md) | Review rules for material intended for public presentation. |
+| [reports/audit_log.yaml](reports/audit_log.yaml) | Dated audit entries. |
+| [reports/drift_reports/README.md](reports/drift_reports/README.md) | Drift-report storage conventions and template. |
+| [reports/release_records/README.md](reports/release_records/README.md) | Release-record storage conventions and template. |
+| [reports/verification_records/README.md](reports/verification_records/README.md) | Verification-record storage conventions and template. |
 
 ---
 
 ## 5. Artifact Status Model
 
-| Status | Meaning | Reuse |
-|---|---|---|
-| `raw` | Unprocessed input | Capture only |
-| `draft` | Structured but incomplete | Internal work |
-| `checked` | Basic validation passed | Limited reuse |
-| `verified` | Reviewed against schema, source, terminology, and drift controls | Reusable |
-| `canonical` | Approved source of truth | Default reference |
-| `deprecated` | Replaced or outdated | Archive/migration only |
-| `archived` | Historical record | Reference only |
-| `conflict` | Blocked by contradiction, missing source, or governance risk | No reuse |
+The [schema](registry/artifact_schema.yaml) defines two separate fields.
+Workflow labels such as “Raw → Draft → Checked → Verified” describe the review
+process; they are not all valid values for the same field.
+
+### Lifecycle field: `status`
+
+| Allowed value | Meaning |
+|---|---|
+| `draft` | Structured but incomplete artifact. |
+| `experimental` | Artifact under evaluation; the label does not establish verification. |
+| `active` | Artifact in current use, subject to its verification state and reuse limits. |
+| `canonical` | Owner-approved source of truth, requiring verified evidence. |
+| `deprecated` | Replaced or outdated artifact; historical or migration use only. |
+| `archived` | Retained for historical reference. |
+
+### Review field: `verification_status`
+
+| Allowed value | Meaning |
+|---|---|
+| `unchecked` | Captured but not reviewed. |
+| `checked` | Basic checks recorded; reuse remains limited by the documented conditions. |
+| `verified` | Required checks recorded as passed for the stated scope. |
+| `conflict` | Unresolved source, terminology, drift, or governance problem; reuse is blocked. |
+
+`raw` describes incoming material, not a permitted `status` value. A newly
+registered draft can use `status: draft` with `verification_status: unchecked`.
+Similarly, `checked`, `verified`, and `conflict` belong in
+`verification_status`, not in `status`.
+
+For example, the [release policy](governance/release_policy.md) records a
+reviewed artifact in current use as:
+
+```yaml
+status: active
+verification_status: checked
+```
+
+Canonical release additionally requires `verification_status: verified` and
+the human owner's approval. Setting a field does not itself perform a review
+or grant a release.
 
 ---
 
@@ -186,7 +231,7 @@ The documented review process covers these drift types:
 
 ## 8. Deprecated-Term Governance
 
-The file `registry/deprecated_terms.yaml` controls terms that must not return as active system language.
+The file [registry/deprecated_terms.yaml](registry/deprecated_terms.yaml) controls terms that must not return as active system language.
 
 Examples:
 
@@ -202,42 +247,33 @@ Examples:
 
 ## 9. Release Flow
 
-Standard release flow:
+Apply the detailed conditions in the
+[release policy](governance/release_policy.md):
 
-```text
-Raw Input
-  ↓
-Draft Artifact
-  ↓
-Schema Check
-  ↓
-Source Check
-  ↓
-Deprecated-Term Scan
-  ↓
-Drift Report
-  ↓
-Verification Checklist
-  ↓
-Registry Update
-  ↓
-Owner Release Decision
-  ↓
-Status: checked / verified / canonical / deprecated / archived / conflict
-```
+1. Capture the input and prepare a draft artifact.
+2. Check its schema, sources, terminology, and possible drift.
+3. Record the findings and complete the verification checklist.
+4. Update the registry with the lifecycle `status` and the separate
+   `verification_status` supported by those findings.
+5. Obtain the human owner's decision where the release policy requires it,
+   including approval before setting `status: canonical`.
+
+A passed review updates `verification_status`; it does not automatically make
+an artifact canonical. An unresolved conflict is recorded as
+`verification_status: conflict` and blocks reuse.
 
 Canonical release rule:
 
-```text
-AI may recommend a status.
-Only the human owner approves canonical release.
-```
+> AI may recommend a status. Only the human owner approves canonical release.
 
 ---
 
 ## 10. Current Core Artifacts
 
-The initial registry contains these core artifacts:
+The initial core entries below are a subset of the
+[artifact registry](registry/artifacts.yaml). The table shows recorded lifecycle
+labels; consult each registry entry for its version, source, verification state,
+and reuse conditions.
 
 | ID | Artifact | Status |
 |---|---|---|
@@ -258,13 +294,17 @@ The initial registry contains these core artifacts:
 
 1. Create or identify the artifact.
 2. Assign a new `artifact_id`.
-3. Fill the schema from `registry/artifact_schema.yaml`.
-4. Add the entry to `registry/artifacts.yaml`.
-5. Scan terminology against `registry/deprecated_terms.yaml`.
-6. Run the checklist in `governance/verification_checklist.md`.
-7. Create a drift report if the artifact is reusable or high-impact.
-8. Apply release rules from `governance/release_policy.md`.
-9. Mark the artifact as `draft`, `checked`, `verified`, `canonical`, `deprecated`, `archived`, or `conflict`.
+3. Fill the fields defined in the [artifact schema](registry/artifact_schema.yaml).
+4. Add the entry to the [artifact registry](registry/artifacts.yaml).
+5. Scan terminology against [deprecated terms](registry/deprecated_terms.yaml).
+6. Run the [verification checklist](governance/verification_checklist.md).
+7. Create a [drift report](governance/drift_report_template.md) if the artifact is
+   reusable or high-impact.
+8. Apply the [release policy](governance/release_policy.md).
+9. Record both fields separately: `status` must be `canonical`, `active`,
+   `draft`, `experimental`, `deprecated`, or `archived`;
+   `verification_status` must be `unchecked`, `checked`, `verified`, or
+   `conflict`. Use the checks and approval requirements described above.
 
 ---
 
@@ -286,32 +326,22 @@ A canonical artifact additionally requires explicit owner approval.
 
 ---
 
-## 13. Intended Expansion
+## 13. Existing Extensions and Further Work
 
-Planned next repository layers:
+The terminology, pattern, source, and relationship registries, the additional
+governance documents, and the report folders listed in Sections 3 and 4 are
+already present. They should not be read as a list of unimplemented future
+directories.
 
-```text
-registry/
-  ├─ canonical_terms.yaml
-  ├─ pattern_map.yaml
-  ├─ source_registry.yaml
-  └─ artifact_relations.yaml
+The [artifact registry](registry/artifacts.yaml) records further work under
+`open_governance_tasks`, including source consolidation and explicit artifact
+files. Those task entries are a planning record, not evidence that the work has
+been completed.
 
-governance/
-  ├─ audit_log_template.md
-  ├─ risk_matrix.md
-  └─ public_safe_policy.md
-
-prompts/
-  ├─ masterprompts/
-  ├─ handoffs/
-  └─ validators/
-
-reports/
-  ├─ drift_reports/
-  ├─ release_records/
-  └─ verification_records/
-```
+The original extension outline also proposes prompt libraries for
+masterprompts, handoffs, and validators. Any additional content should be
+documented through concrete files, source references, and the existing review
+process before it is presented as an implemented capability.
 
 ---
 
@@ -338,3 +368,4 @@ No deprecated term as active system language.
 | Date | Version | Change | Owner |
 |---|---|---|---|
 | 2026-05-19 | v1.0 | Initial KnowledgeOS repository README created. | Operator Fischer |
+
